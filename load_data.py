@@ -13,8 +13,6 @@ try:
     response = requests.get(URL)
     response.raise_for_status()
     data = response.json()
-
-
 except Exception as e:
     print(f"Error fetching data from NASA API: {e}")
     exit(1)

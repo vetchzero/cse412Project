@@ -41,6 +41,7 @@ CREATE TABLE Orbit (
 
 DB_FILE = "neo.db"
 
+#database connection
 def get_connection():
     """Get a connection to the database."""
     conn = sqlite3.connect(DB_FILE)
@@ -100,19 +101,37 @@ def select_asteroid(conn, neo_id):
         params=(neo_id,),
     )
 
-def update_asteroid(conn, asteroid):
-    """Update an asteroid's fields """
+def update_asteroid(conn, asteroid, orbit):
+    """Update an asteroid's fields and its orbit's fields."""
 
     conn.execute(
         """UPDATE Asteroid
-            SET name = :name, hazardous = :hazardous, sentry_flag = :sentry_flag,
-            jpl_url = :jpl_url, diameter_min = :diameter_min,
-            diameter_max = :diameter_max
-        WHERE neo_id = :neo_id""",
+              SET name = :name, hazardous = :hazardous, sentry_flag = :sentry_flag,
+                  jpl_url = :jpl_url, diameter_min = :diameter_min,
+                  diameter_max = :diameter_max
+            WHERE neo_id = :neo_id""",
         asteroid,
     )
+    conn.execute(
+        """UPDATE Orbit
+              SET orbit_class_type = :orbit_class_type,
+                  semi_major_axis = :semi_major_axis,
+                  eccentricity = :eccentricity,
+                  inclination = :inclination,
+                  ascending_node_longitude = :ascending_node_longitude,
+                  perihelion_argument = :perihelion_argument,
+                  mean_anomaly = :mean_anomaly,
+                  epoch_osculation = :epoch_osculation
+            WHERE neo_id = :neo_id""",
+        orbit,
+    )
 
-
+def select_orbit_classes(conn):
+    """Return all orbit classes."""
+    return pd.read_sql_query(
+        "SELECT * FROM Orbit_Class ORDER BY orbit_class_type",
+        conn,
+    )
 
 def delete_asteroid(conn, neo_id):
     """Delete asteroid from the database."""
