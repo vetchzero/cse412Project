@@ -84,13 +84,16 @@ def insert_asteroid(conn, asteroid, orbit, orbit_class):
     )
 
 
-def select_asteroids(conn):
-    """Return all asteroids"""
+def select_asteroids(conn, hazardous=False):
+    """Return all asteroids, or only hazardous ones"""
 
-    return pd.read_sql_query(
-        "SELECT * FROM Asteroid JOIN Orbit USING (neo_id) ORDER BY name",
-        conn,
-    )
+    if hazardous:
+        query = "SELECT * FROM Asteroid JOIN Orbit USING (neo_id) WHERE hazardous = 1 ORDER BY name"
+    else:
+        query = "SELECT * FROM Asteroid JOIN Orbit USING (neo_id) ORDER BY name"
+
+    return pd.read_sql_query(query, conn)
+
 
 def select_asteroid(conn, neo_id):
     """Return one asteroid by neo_id"""
