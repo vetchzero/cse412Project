@@ -2,6 +2,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 from streamlit_js_eval import streamlit_js_eval
 import json
+from analytics import show_analytics
 
 from datetime import datetime, timezone
 from database import (
@@ -243,6 +244,18 @@ def create_dialog():
 def edit_dialog(row):
     asteroid_form(row)
 
+# Navigation between explorer and analytics dashboard
+page = st.radio(
+    "Navigation",
+    ["Asteroid Explorer", "Asteroid Analytics"],
+    horizontal=True,
+    label_visibility="collapsed"
+)
+
+if page == "Asteroid Analytics":
+    show_analytics()
+    st.stop()
+    
 # ratio of info panel to visual panel
 info, visual = st.columns([2, 7])
 
